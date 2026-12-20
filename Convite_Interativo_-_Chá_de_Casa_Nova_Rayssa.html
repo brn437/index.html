@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chá de Casa Nova - Rayssa</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts para tipografia caligráfica suave e endereço -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat+Brush&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sage-green: #7fa299;
+            --sage-green-dark: #63857c;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #eef2f0;
+            background-image: radial-gradient(#d5dfdb 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            width: 100%;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .font-convite-titulo {
+            font-family: 'Caveat Brush', 'Patrick Hand', cursive;
+            color: var(--sage-green);
+            letter-spacing: 0.03em;
+        }
+
+        /* Cartão principal mantendo proporção vertical exata 3:4 (750 x 1000) */
+        .invitation-card {
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 3 / 4;
+            box-shadow: 0 20px 50px rgba(74, 98, 91, 0.18), 0 4px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(127, 162, 153, 0.25);
+        }
+
+        /* Botões circulares posicionados exatamente sobre os dois círculos verde-sálvia da arte */
+        .sage-hotspot-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 21.33%;
+            aspect-ratio: 1 / 1;
+            border-radius: 9999px;
+            background-color: transparent;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .sage-hotspot-btn:hover {
+            background-color: rgba(74, 107, 100, 0.25);
+            transform: translate(-50%, -50%) scale(1.07);
+            box-shadow: 0 8px 22px rgba(68, 92, 87, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.75);
+        }
+
+        .sage-hotspot-btn:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* Barra de rolagem limpa no modal */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f3f6f5;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #b5cbc5;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #7fa299;
+        }
+    </style>
+</head>
+<body class="p-2.5 sm:p-4">
+
+    <!-- =====================================================================
+         CARTÃO DE CONVITE PRINCIPAL (PROPORÇÃO 3:4 - MOBILE-FIRST)
+         Nenhum botão externo abaixo do convite.
+         ===================================================================== -->
+    <main class="invitation-card w-full max-w-[410px] rounded-[24px] select-none">
+
+        <!-- Canvas de alta precisão (1500x2000 para retina / 750x1000 lógico) -->
+        <canvas
+            id="invitationCanvas"
+            width="1500"
+            height="2000"
+            class="w-full h-auto block pointer-events-none"
+            aria-label="Convite Chá de Casa Nova Rayssa - 24/01 às 11:00 - Chácara do Serrano"
+        ></canvas>
+
+        <!-- BOLINHA VERDE DA ESQUERDA (28% X, 86% Y): Botão Interativo GPS -->
+        <a
+            href="https://www.google.com/maps/search/?api=1&query=Chacara+do+Serrano+Estrada+do+Rincao+2950"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Abrir localização Chácara do Serrano, Estrada do Rincão 2950 no Google Maps"
+            style="left: 28%; top: 86%;"
+            class="sage-hotspot-btn flex flex-col items-center justify-center text-white cursor-pointer text-center p-1"
+        >
+            <svg class="w-[38%] h-[38%] mb-0.5 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span class="font-bold tracking-wider text-[11px] sm:text-xs uppercase leading-none drop-shadow-xs">GPS</span>
+        </a>
+
+        <!-- BOLINHA VERDE DA DIREITA (72% X, 86% Y): Botão Interativo LISTA -->
+        <button
+            type="button"
+            onclick="openGiftModal('lista')"
+            aria-label="Abrir Lista de Presentes do Chá da Rayssa"
+            style="left: 72%; top: 86%;"
+            class="sage-hotspot-btn flex flex-col items-center justify-center text-white cursor-pointer text-center p-1"
+        >
+            <svg class="w-[38%] h-[38%] mb-0.5 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="9" y1="6" x2="20" y2="6"/>
+                <line x1="9" y1="12" x2="20" y2="12"/>
+                <line x1="9" y1="18" x2="20" y2="18"/>
+                <polyline points="4 6 5 7 7 5"/>
+                <polyline points="4 12 5 13 7 11"/>
+                <circle cx="5" cy="18" r="1" fill="currentColor"/>
+            </svg>
+            <span class="font-bold tracking-wider text-[11px] sm:text-xs uppercase leading-none drop-shadow-xs">LISTA</span>
+        </button>
+
+    </main>
+
+    <!-- =====================================================================
+         MODAL INTERATIVO: LISTA DE PRESENTES + PAINEL DA RAYSSA
+         ===================================================================== -->
+    <div id="giftModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-[28px] sm:rounded-[28px] shadow-2xl border border-[#7fa299]/30 flex flex-col max-h-[92vh] overflow-hidden">
+
+            <!-- Cabeçalho do Modal -->
+            <div class="px-5 py-4 bg-gradient-to-r from-[#f4f8f7] via-white to-[#fdf4f8] border-b border-neutral-100 flex items-center justify-between">
+                <div>
+                    <h2 class="font-convite-titulo text-3xl sm:text-4xl text-[#7fa299] leading-none">
+                        Lista Chá Rayssa
+                    </h2>
+                    <p class="text-xs text-neutral-500 mt-1">
+                        Escolha um presente e informe seu <strong>nome e sobrenome</strong> para reservar.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeGiftModal()"
+                    class="w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition cursor-pointer"
+                    aria-label="Fechar janela"
+                >
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Abas: Lista de Presentes vs Painel da Rayssa (exclusivo aqui dentro) -->
+            <div class="px-5 pt-3 pb-2 bg-white border-b border-neutral-100 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex bg-[#f1f5f4] p-1 rounded-xl w-full sm:w-auto">
+                    <button
+                        type="button"
+                        id="tabBtnLista"
+                        onclick="switchModalTab('lista')"
+                        class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#7fa299] text-white shadow-xs"
+                    >
+                        🎁 Lista de Presentes
+                    </button>
+                    <button
+                        type="button"
+                        id="tabBtnPainel"
+                        onclick="switchModalTab('painel')"
+                        class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-neutral-600 hover:text-neutral-900"
+                    >
+                        📋 Painel da Rayssa (<span id="reservedCountBadge">🔒</span>)
+                    </button>
+                </div>
+
+                <div id="availabilitySummary" class="text-[11px] font-semibold text-[#688b82] hidden sm:block">
+                    Carregando lista...
+                </div>
+            </div>
+
+            <!-- Filtros de Categoria (aba Lista) -->
+            <div id="categoryFilterBar" class="px-5 py-2.5 bg-neutral-50/70 border-b border-neutral-100 flex items-center gap-1.5 overflow-x-auto">
+                <button type="button" onclick="setCategoryFilter('TODOS')" data-cat="TODOS" class="cat-pill px-3 py-1 rounded-full text-xs font-bold bg-[#7fa299] text-white whitespace-nowrap cursor-pointer transition">Todos</button>
+                <button type="button" onclick="setCategoryFilter('COZINHA')" data-cat="COZINHA" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-[#7fa299] whitespace-nowrap cursor-pointer transition">🍳 Cozinha</button>
+                <button type="button" onclick="setCategoryFilter('QUARTO')" data-cat="QUARTO" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-[#7fa299] whitespace-nowrap cursor-pointer transition">🛏️ Quarto</button>
+                <button type="button" onclick="setCategoryFilter('BANHEIRO')" data-cat="BANHEIRO" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-[#7fa299] whitespace-nowrap cursor-pointer transition">🛁 Banheiro</button>
+                <button type="button" onclick="setCategoryFilter('ELETROS')" data-cat="ELETROS" class="cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-[#7fa299] whitespace-nowrap cursor-pointer transition">🔌 Eletros</button>
+            </div>
+
+            <!-- Conteúdo Rolável -->
+            <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-6">
+
+                <!-- VIEW 1: LISTA DE PRESENTES -->
+                <div id="viewLista" class="space-y-6">
+                    <div id="giftsContainer" class="space-y-6">
+                        <div class="text-center py-10 text-neutral-400 text-sm">
+                            Carregando lista de presentes...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: PAINEL DA RAYSSA -->
+                <div id="viewPainel" class="hidden space-y-4">
+                    <!-- Tela de Login Restrito da Rayssa -->
+                    <div id="rayssaLoginBox" class="bg-[#f4f8f7] border border-[#7fa299]/35 rounded-2xl p-5 max-w-md mx-auto">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="w-8 h-8 rounded-full bg-[#7fa299]/20 text-[#5d8279] flex items-center justify-center text-sm">🔒</span>
+                            <div>
+                                <h3 class="font-bold text-neutral-800 text-sm">Acesso Restrito — Painel da Rayssa</h3>
+                                <p class="text-[11px] text-neutral-500">Digite o login e a senha para ver quem reservou cada presente.</p>
+                            </div>
+                        </div>
+
+                        <form id="rayssaLoginForm" onsubmit="handleRayssaLogin(event)" class="space-y-3 mt-4">
+                            <div>
+                                <label for="rayssaLoginInput" class="block text-xs font-bold text-neutral-700 mb-1">
+                                    Login
+                                </label>
+                                <input
+                                    type="text"
+                                    id="rayssaLoginInput"
+                                    required
+                                    autocomplete="username"
+                                    placeholder="Digite o login"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 focus:border-[#7fa299] focus:ring-2 focus:ring-[#7fa299]/20 outline-none text-sm transition"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="rayssaPasswordInput" class="block text-xs font-bold text-neutral-700 mb-1">
+                                    Senha
+                                </label>
+                                <input
+                                    type="password"
+                                    id="rayssaPasswordInput"
+                                    required
+                                    autocomplete="current-password"
+                                    placeholder="Digite a senha"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-neutral-200 focus:border-[#7fa299] focus:ring-2 focus:ring-[#7fa299]/20 outline-none text-sm transition"
+                                />
+                            </div>
+
+                            <p id="rayssaLoginError" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 px-3 py-2 rounded-lg">
+                                Login ou senha inválidos. Tente novamente.
+                            </p>
+
+                            <button
+                                type="submit"
+                                class="w-full py-2.5 rounded-xl bg-[#7fa299] hover:bg-[#688b82] text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                            >
+                                Entrar no Painel da Rayssa
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Conteúdo Autenticado do Painel da Rayssa -->
+                    <div id="rayssaAuthenticatedContent" class="hidden space-y-4">
+                        <div class="bg-[#f4f8f7] border border-[#7fa299]/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-neutral-800 text-sm">Reservas Confirmadas</h3>
+                                <p class="text-xs text-neutral-600 mt-0.5">
+                                    Sincronizado em tempo real com o Firebase. Copie o resumo ou libere qualquer item.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button
+                                    type="button"
+                                    onclick="copyReservationsSummary()"
+                                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-50 text-[#5d8279] border border-[#7fa299]/40 text-xs font-bold shadow-2xs transition cursor-pointer whitespace-nowrap"
+                                >
+                                    📋 Copiar para WhatsApp
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="handleRayssaLogout()"
+                                    class="px-3 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold transition cursor-pointer whitespace-nowrap"
+                                >
+                                    Sair
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="reservationsListContainer" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE CONFIRMAÇÃO DE RESERVA (NOME E SOBRENOME OBRIGATÓRIOS)
+         ===================================================================== -->
+    <div id="reserveDialog" class="fixed inset-0 z-[60] hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-[#7fa299]/30">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-[#7fa299]/15 text-[#7fa299] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="20 12 20 22 4 22 4 12"/>
+                        <rect x="2" y="7" width="20" height="5"/>
+                        <line x1="12" y1="22" x2="12" y2="7"/>
+                        <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+                        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-neutral-800 text-base">Reservar Presente</h3>
+                    <p id="selectedGiftName" class="text-xs font-semibold text-[#688b82]"></p>
+                </div>
+            </div>
+
+            <form id="reserveForm" onsubmit="submitReservation(event)" class="space-y-4 mt-4">
+                <div>
+                    <label for="guestFirstName" class="block text-xs font-bold text-neutral-700 mb-1">
+                        Seu Nome <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="guestFirstName"
+                        required
+                        placeholder="Ex: Maria"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 focus:border-[#7fa299] focus:ring-2 focus:ring-[#7fa299]/20 outline-none text-sm transition"
+                    />
+                </div>
+
+                <div>
+                    <label for="guestLastName" class="block text-xs font-bold text-neutral-700 mb-1">
+                        Seu Sobrenome <span class="text-rose-500">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="guestLastName"
+                        required
+                        placeholder="Ex: Silva"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 focus:border-[#7fa299] focus:ring-2 focus:ring-[#7fa299]/20 outline-none text-sm transition"
+                    />
+                </div>
+
+                <p id="formErrorMsg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 px-3 py-2 rounded-lg"></p>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button
+                        type="button"
+                        onclick="closeReserveDialog()"
+                        class="px-4 py-2.5 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-100 transition cursor-pointer"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="submit"
+                        id="confirmReserveBtn"
+                        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#7fa299] hover:bg-[#688b82] shadow-md transition cursor-pointer"
+                    >
+                        Confirmar Reserva
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE CONFIRMAÇÃO PARA LIBERAR / CANCELAR RESERVA
+         ===================================================================== -->
+    <div id="cancelConfirmDialog" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-neutral-200">
+            <h3 class="font-bold text-neutral-800 text-base">Liberar este presente?</h3>
+            <p id="cancelConfirmText" class="text-xs text-neutral-600 mt-2 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button
+                    type="button"
+                    onclick="closeCancelDialog()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-100 transition cursor-pointer"
+                >
+                    Voltar
+                </button>
+                <button
+                    type="button"
+                    id="confirmCancelActionBtn"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 transition cursor-pointer"
+                >
+                    Sim, Liberar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast / Notificação Flutuante -->
+    <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] hidden bg-neutral-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 transition-all">
+        <span id="toastIcon">✨</span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- =====================================================================
+         DESENHO COMPLETO DO CONVITE NO CANVAS (1500x2000 - PROPORÇÃO 3:4)
+         ===================================================================== -->
+    <script>
+        function drawInvitationCanvas() {
+            const canvas = document.getElementById('invitationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const W = 1500;
+            const H = 2000;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // 1. Fundo branco puro
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            function drawLeaf(x, y, angle, length, width, color1, color2, alpha = 0.85) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.globalAlpha = alpha;
+
+                const grad = ctx.createLinearGradient(0, 0, length, 0);
+                grad.addColorStop(0, color1);
+                grad.addColorStop(1, color2);
+                ctx.fillStyle = grad;
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(length * 0.28, -width, length * 0.72, -width * 0.85, length, 0);
+                ctx.bezierCurveTo(length * 0.72, width * 0.85, length * 0.28, width, 0, 0);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(length * 0.08, 0);
+                ctx.lineTo(length * 0.85, 0);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            function drawStem(points, color = '#d66848', width = 5) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.lineCap = 'round';
+                ctx.globalAlpha = 0.82;
+                ctx.beginPath();
+                ctx.moveTo(points[0][0], points[0][1]);
+                for (let i = 1; i < points.length - 1; i++) {
+                    const xc = (points[i][0] + points[i + 1][0]) / 2;
+                    const yc = (points[i][1] + points[i + 1][1]) / 2;
+                    ctx.quadraticCurveTo(points[i][0], points[i][1], xc, yc);
+                }
+                const last = points[points.length - 1];
+                ctx.lineTo(last[0], last[1]);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawBerry(x, y, rx, ry, angle, color, alpha = 0.88) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.beginPath();
+                ctx.ellipse(-rx * 0.25, -ry * 0.25, rx * 0.35, ry * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawOrangeDaisy(cx, cy, scale = 1, rotOffset = 0) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rotOffset);
+                ctx.scale(scale, scale);
+
+                const numPetals = 17;
+                for (let i = 0; i < numPetals; i++) {
+                    const ang = (i * Math.PI * 2) / numPetals + (Math.sin(i * 3) * 0.08);
+                    const len = 160 + (i % 3) * 15;
+                    const wid = 23 + (i % 2) * 5;
+
+                    ctx.save();
+                    ctx.rotate(ang);
+                    ctx.globalAlpha = 0.86;
+                    const pGrad = ctx.createLinearGradient(25, 0, len, 0);
+                    pGrad.addColorStop(0, '#d95b16');
+                    pGrad.addColorStop(0.55, '#f7881f');
+                    pGrad.addColorStop(1, '#fdb833');
+                    ctx.fillStyle = pGrad;
+
+                    ctx.beginPath();
+                    ctx.moveTo(20, 0);
+                    ctx.bezierCurveTo(len * 0.35, -wid, len * 0.82, -wid * 0.75, len, 0);
+                    ctx.bezierCurveTo(len * 0.82, wid * 0.75, len * 0.35, wid, 20, 0);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                for (let i = 0; i < 13; i++) {
+                    const ang = (i * Math.PI * 2) / 13 + 0.22;
+                    const len = 124 + (i % 2) * 14;
+                    ctx.save();
+                    ctx.rotate(ang);
+                    ctx.globalAlpha = 0.78;
+                    ctx.fillStyle = i % 2 === 0 ? '#f26a1b' : '#ffa726';
+                    ctx.beginPath();
+                    ctx.moveTo(15, 0);
+                    ctx.bezierCurveTo(len * 0.4, -18, len * 0.85, -12, len, 0);
+                    ctx.bezierCurveTo(len * 0.85, 12, len * 0.4, 18, 15, 0);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.globalAlpha = 0.94;
+                const centerGrad = ctx.createRadialGradient(0, 0, 5, 0, 0, 42);
+                centerGrad.addColorStop(0, '#3e1410');
+                centerGrad.addColorStop(0.7, '#6b2218');
+                centerGrad.addColorStop(1, 'rgba(130, 45, 24, 0)');
+                ctx.fillStyle = centerGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 42, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let d = 0; d < 28; d++) {
+                    const a = d * 2.39996;
+                    const r = Math.sqrt(d) * 6.2;
+                    ctx.fillStyle = d % 3 === 0 ? '#ffcc5c' : '#2a0b08';
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            function drawPinkBlossom(cx, cy, scale = 1, rotation = 0) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rotation);
+                ctx.scale(scale, scale);
+
+                const petals = 5;
+                for (let i = 0; i < petals; i++) {
+                    const ang = (i * Math.PI * 2) / petals;
+                    ctx.save();
+                    ctx.rotate(ang);
+                    ctx.globalAlpha = 0.82;
+                    const grad = ctx.createRadialGradient(0, 25, 10, 0, 65, 95);
+                    grad.addColorStop(0, '#e84393');
+                    grad.addColorStop(0.6, '#fd79a8');
+                    grad.addColorStop(1, '#fab1d3');
+                    ctx.fillStyle = grad;
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-48, 35, -55, 105, -12, 118);
+                    ctx.quadraticCurveTo(0, 108, 12, 118);
+                    ctx.bezierCurveTo(55, 105, 48, 35, 0, 0);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.globalAlpha = 0.85;
+                ctx.fillStyle = '#b8296b';
+                ctx.beginPath();
+                ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function drawCoralPoppy(cx, cy, scale = 1, rotation = 0) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rotation);
+                ctx.scale(scale, scale);
+
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i * Math.PI * 2) / 6;
+                    ctx.save();
+                    ctx.rotate(ang);
+                    ctx.globalAlpha = 0.82;
+                    const grad = ctx.createLinearGradient(0, 0, 0, 135);
+                    grad.addColorStop(0, '#d63031');
+                    grad.addColorStop(0.5, '#ff7675');
+                    grad.addColorStop(1, '#fab1a0');
+                    ctx.fillStyle = grad;
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-55, 40, -60, 120, 0, 135);
+                    ctx.bezierCurveTo(60, 120, 55, 40, 0, 0);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.strokeStyle = '#3d1515';
+                ctx.lineWidth = 2.5;
+                for (let s = 0; s < 14; s++) {
+                    const a = (s * Math.PI * 2) / 14;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(a) * 34, Math.sin(a) * 34);
+                    ctx.stroke();
+                    ctx.fillStyle = '#2d0d0d';
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * 36, Math.sin(a) * 36, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 2. ARRANJO FLORAL SUPERIOR
+            drawStem([[120, 175], [295, 250], [495, 390]], '#d46a4e', 5);
+            drawStem([[140, 185], [215, 340], [240, 465]], '#d46a4e', 4.5);
+            drawStem([[80, 155], [60, 320], [20, 430]], '#d46a4e', 4.5);
+            drawStem([[425, 35], [565, 105], [665, 190]], '#7fa299', 4);
+            drawStem([[730, -10], [835, 90], [1005, 140]], '#d46a4e', 4);
+            drawStem([[1040, 10], [1180, 80], [1335, 130]], '#d46a4e', 4);
+
+            drawLeaf(110, 105, -0.5, 190, 48, '#7fa299', '#a6c4bc', 0.85);
+            drawLeaf(245, 85, -0.25, 175, 42, '#6d948a', '#9ebdb5', 0.82);
+            drawLeaf(365, 135, 0.25, 185, 46, '#7fa299', '#b5d0c9', 0.85);
+            drawLeaf(445, 200, 0.55, 195, 44, '#6e948a', '#9ebdb5', 0.85);
+            drawLeaf(495, 295, 0.95, 170, 40, '#7fa299', '#b4cfc8', 0.82);
+            drawLeaf(130, 270, 1.35, 165, 38, '#6e948a', '#a3c2ba', 0.85);
+            drawLeaf(75, 240, 1.85, 160, 40, '#7fa299', '#b2cdc6', 0.82);
+            drawLeaf(475, 60, 0.35, 175, 40, '#88aba2', '#bad4cd', 0.8);
+            drawLeaf(560, 120, 0.65, 165, 36, '#7fa299', '#b0cdc5', 0.78);
+            drawLeaf(45, 365, 1.55, 155, 36, '#6e948a', '#9ebdb5', 0.82);
+            drawLeaf(750, 25, 0.85, 165, 38, '#90b2a9', '#c2dad4', 0.75);
+            drawLeaf(865, 65, 0.45, 195, 44, '#7fa299', '#aecbc3', 0.85);
+            drawLeaf(950, 110, 0.25, 215, 48, '#6f968c', '#9ec0b7', 0.88);
+            drawLeaf(805, 110, 1.25, 145, 34, '#88aba2', '#b7d1ca', 0.8);
+            drawLeaf(1085, 38, 0.55, 185, 42, '#7fa299', '#b5d0c9', 0.82);
+            drawLeaf(1190, 90, 0.35, 195, 44, '#6e948a', '#9ebdb5', 0.82);
+            drawLeaf(1285, 140, 0.65, 165, 38, '#88aba2', '#bad4cd', 0.78);
+
+            drawBerry(390, 315, 16, 11, 0.4, '#f28b66');
+            drawBerry(430, 350, 15, 10, 0.5, '#f28b66');
+            drawBerry(465, 382, 14, 10, 0.6, '#f28b66');
+            drawBerry(510, 405, 13, 9, 0.3, '#f28b66');
+            drawBerry(215, 390, 22, 12, 1.1, '#f7a1b8');
+            drawBerry(175, 420, 20, 11, 1.3, '#f7a1b8');
+            drawBerry(625, 168, 13, 9, 0.5, '#f39c12');
+            drawBerry(655, 196, 12, 8, 0.7, '#e67e22');
+            drawBerry(720, 45, 12, 9, 0.4, '#f39c12');
+            drawBerry(745, 72, 11, 8, 0.7, '#e67e22');
+            drawBerry(775, 52, 12, 9, 0.2, '#f39c12');
+            drawBerry(695, 22, 11, 8, 0.5, '#e67e22');
+            drawBerry(15, 440, 24, 15, 1.4, '#e84393');
+
+            drawPinkBlossom(112, 18, 1.22, 0.3);
+            drawPinkBlossom(248, 495, 0.76, 0.4);
+            drawPinkBlossom(502, 130, 0.66, -0.2);
+            drawPinkBlossom(85, 525, 0.60, 0.5);
+            drawPinkBlossom(1355, 62, 0.74, 0.25);
+
+            drawOrangeDaisy(280, 160, 1.18, 0.15);
+            drawOrangeDaisy(118, 268, 0.70, -0.35);
+            drawOrangeDaisy(1445, 170, 0.68, -0.4);
+
+            // 3. ARRANJO FLORAL INFERIOR
+            drawStem([[150, 2000], [265, 1750], [315, 1620]], '#d46a4e', 4.5);
+            drawStem([[690, 2000], [670, 1780], [645, 1660]], '#7fa299', 4);
+            drawStem([[775, 2000], [855, 1760], [935, 1605]], '#d46a4e', 4.5);
+            drawStem([[1285, 2000], [1365, 1750], [1445, 1595]], '#7fa299', 4.5);
+            drawStem([[450, 2000], [480, 1790], [510, 1665]], '#d46a4e', 4);
+            drawStem([[1100, 2000], [1140, 1800], [1200, 1675]], '#7fa299', 4);
+
+            drawLeaf(215, 1865, -1.9, 170, 40, '#7fa299', '#adc9c2', 0.85);
+            drawLeaf(265, 1805, -1.5, 185, 42, '#6f968c', '#9ebdb5', 0.85);
+            drawLeaf(465, 1815, -1.75, 185, 42, '#7fa299', '#b2cdc6', 0.82);
+            drawLeaf(570, 1755, -1.65, 210, 52, '#b8cfc9', '#dce9e5', 0.75);
+            drawLeaf(685, 1795, -1.85, 195, 42, '#7fa299', '#a6c4bc', 0.88);
+            drawLeaf(748, 1835, -1.35, 185, 40, '#6e948a', '#9ebdb5', 0.85);
+            drawLeaf(830, 1860, -1.05, 175, 38, '#7fa299', '#b5d0c9', 0.82);
+            drawLeaf(995, 1785, -1.65, 180, 40, '#88aba2', '#bad4cd', 0.8);
+            drawLeaf(1170, 1805, -1.35, 185, 42, '#7fa299', '#b0cdc5', 0.84);
+            drawLeaf(1275, 1885, -1.8, 190, 44, '#7fa299', '#a9c7bf', 0.88);
+            drawLeaf(1345, 1835, -1.45, 205, 46, '#6d948a', '#9ebdb5', 0.88);
+            drawLeaf(1420, 1775, -1.15, 215, 48, '#7fa299', '#b0cdc5', 0.85);
+
+            drawBerry(280, 1690, 14, 10, -0.4, '#f39c12');
+            drawBerry(310, 1655, 13, 9, -0.2, '#e67e22');
+            drawBerry(338, 1685, 14, 10, 0.3, '#f39c12');
+            drawBerry(260, 1730, 13, 9, -0.6, '#e67e22');
+            drawBerry(500, 1685, 12, 9, -0.3, '#f28b66');
+            drawBerry(528, 1720, 11, 8, 0.2, '#f28b66');
+            drawBerry(835, 1710, 28, 13, -0.9, '#f7a1b8');
+            drawBerry(1185, 1700, 24, 14, -0.4, '#e84393');
+            drawBerry(1225, 1670, 18, 11, -0.2, '#f7a1b8');
+
+            drawCoralPoppy(55, 1800, 1.22, 0.25);
+            drawPinkBlossom(178, 1650, 0.65, 0.35);
+
+            drawOrangeDaisy(615, 1935, 1.24, -0.2);
+            drawOrangeDaisy(1390, 1915, 0.84, 0.25);
+
+            drawPinkBlossom(920, 1590, 0.74, -0.15);
+            drawPinkBlossom(1275, 1635, 0.66, 0.3);
+
+            drawCoralPoppy(1065, 1975, 0.92, -0.3);
+            drawCoralPoppy(1230, 1985, 0.82, 0.2);
+            drawCoralPoppy(840, 1975, 0.72, 0.15);
+
+            // 4. TEXTOS EXATOS DO CONVITE
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#7fa299';
+
+            ctx.font = '400 220px "Caveat Brush", "Patrick Hand", cursive';
+            ctx.fillText('CHÁ', W / 2, 520);
+
+            ctx.font = '400 135px "Caveat Brush", "Patrick Hand", cursive';
+            ctx.fillText('DE', W / 2, 695);
+
+            ctx.font = '400 185px "Caveat Brush", "Patrick Hand", cursive';
+            ctx.fillText('CASA NOVA', W / 2, 875);
+
+            ctx.font = '400 175px "Caveat Brush", "Patrick Hand", cursive';
+            ctx.fillText('RAYSSA', W / 2, 1055);
+
+            ctx.font = '400 112px "Caveat Brush", "Patrick Hand", cursive';
+            ctx.fillText('24/01', 445, 1255);
+            ctx.fillText('11:00', 1055, 1255);
+
+            ctx.strokeStyle = '#1f2423';
+            ctx.fillStyle = '#1f2423';
+            ctx.lineWidth = 4.5;
+
+            ctx.beginPath();
+            ctx.moveTo(270, 1325);
+            ctx.lineTo(620, 1325);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(270, 1325, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(880, 1325);
+            ctx.lineTo(1230, 1325);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(1230, 1325, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#141716';
+            ctx.font = '700 112px "Amatic SC", sans-serif';
+            ctx.fillText('Chácara do Serrano', W / 2, 1455);
+
+            // 5. DUAS BOLINHAS VERDE-SÁLVIA INFERIORES
+            ctx.fillStyle = '#7fa299';
+            const radius = 160;
+            const cyButtons = H * 0.86;
+            const cxLeft = W * 0.28;
+            const cxRight = W * 0.72;
+
+            ctx.beginPath();
+            ctx.arc(cxLeft, cyButtons, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cxRight, cyButtons, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        drawInvitationCanvas();
+        window.addEventListener('load', drawInvitationCanvas);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(drawInvitationCanvas).catch(() => {});
+        }
+    </script>
+
+    <!-- =====================================================================
+         LÓGICA DE LISTA DE PRESENTES (FIREBASE v10 REAL-TIME + CACHE LOCAL)
+         ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Configuração exata do Firebase da Rayssa
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6FzgYRfxwK00HY7rC2HBJ8oxqk7X2FFw",
+            authDomain: "chadarayssa-9ac1a.firebaseapp.com",
+            projectId: "chadarayssa-9ac1a",
+            storageBucket: "chadarayssa-9ac1a.firebasestorage.app",
+            messagingSenderId: "908712235534",
+            appId: "1:908712235534:web:c6f6d94cdb58801ae3225f",
+            measurementId: "G-QRER7LSYM5"
+        };
+
+        const LOCAL_STORAGE_KEY = 'cha_rayssa_reservas_v2';
+        const CLIENT_ID_KEY = 'cha_rayssa_client_id';
+        const COLLECTION_NAME = 'reservas';
+
+        // Gera ou recupera um ID único para este dispositivo (permite cancelar apenas a própria reserva)
+        function getOrCreateClientId() {
+            try {
+                let id = localStorage.getItem(CLIENT_ID_KEY);
+                if (!id) {
+                    id = 'cli-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+                    localStorage.setItem(CLIENT_ID_KEY, id);
+                }
+                return id;
+            } catch (e) {
+                return 'cli-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+            }
+        }
+        const currentClientId = getOrCreateClientId();
+
+        let db = null;
+        let reservations = [];
+        let currentCategory = 'TODOS';
+        let selectedUnitForReserve = null;
+        let pendingCancelId = null;
+        let isRayssaAuthenticated = false;
+
+        // Credenciais do Painel da Rayssa
+        const RAYSSA_AUTH_USER = 'rayssa';
+        const RAYSSA_AUTH_PASS = 'Breno2022';
+
+        // =====================================================================
+        // CATÁLOGO COMPLETO E ATUALIZADO DE PRESENTES
+        // =====================================================================
+        const GIFT_CATALOG = [
+            // COZINHA
+            { id: 'coz-01', category: 'COZINHA', name: 'Faqueiro inox Tramontina Obeline', detail: 'Bege ou cinza', qty: 1 },
+            { id: 'coz-02', category: 'COZINHA', name: 'Tábua de corte', detail: '', qty: 1 },
+            { id: 'coz-03', category: 'COZINHA', name: 'Concha', detail: '', qty: 1 },
+            { id: 'coz-04', category: 'COZINHA', name: 'Escumadeira', detail: '', qty: 1 },
+            { id: 'coz-05', category: 'COZINHA', name: 'Colheres de silicone', detail: '', qty: 1 },
+            { id: 'coz-06', category: 'COZINHA', name: 'Pegador de massa', detail: '', qty: 1 },
+            { id: 'coz-07', category: 'COZINHA', name: 'Lixeira para cozinha inox', detail: '', qty: 1 },
+            { id: 'coz-08', category: 'COZINHA', name: 'Refratário de vidro redondo', detail: '2 unidades disponíveis', qty: 2 },
+            { id: 'coz-09', category: 'COZINHA', name: 'Refratário de vidro quadrado', detail: '2 unidades disponíveis', qty: 2 },
+            { id: 'coz-10', category: 'COZINHA', name: 'Jogo de taças de vinho', detail: '2 unidades disponíveis', qty: 2 },
+            { id: 'coz-18', category: 'COZINHA', name: 'Taças de espumante', detail: '', qty: 1 },
+            { id: 'coz-11', category: 'COZINHA', name: 'Jogo de copo', detail: '3 unidades disponíveis', qty: 3 },
+            { id: 'coz-12', category: 'COZINHA', name: 'Jogo de sobremesa', detail: '2 unidades disponíveis', qty: 2 },
+            { id: 'coz-13', category: 'COZINHA', name: 'Jogo de tapete cozinha', detail: 'Cores bege ou cinza • 2 unidades', qty: 2 },
+            { id: 'coz-14', category: 'COZINHA', name: 'Jogo de bowls', detail: '', qty: 1 },
+            { id: 'coz-15', category: 'COZINHA', name: 'Potes de vidro', detail: '', qty: 1 },
+            { id: 'coz-16', category: 'COZINHA', name: 'Tigelas de inox', detail: '', qty: 1 },
+            { id: 'coz-17', category: 'COZINHA', name: 'Jogo de panelas Brinox ou Tramontina', detail: 'Preta, cinza ou bege', qty: 1 },
+            { id: 'coz-19', category: 'COZINHA', name: 'Panela de pressão Brinox ou Tramontina', detail: 'Bege ou preta', qty: 1 },
+
+            // QUARTO
+            { id: 'qua-01', category: 'QUARTO', name: 'Jogo de lençol', detail: 'Cores claras • 3 unidades', qty: 3 },
+            { id: 'qua-02', category: 'QUARTO', name: 'Travesseiro', detail: '2 unidades disponíveis', qty: 2 },
+            { id: 'qua-03', category: 'QUARTO', name: 'Edredom casal', detail: 'Cores neutras', qty: 1 },
+
+            // BANHEIRO
+            { id: 'ban-01', category: 'BANHEIRO', name: 'Jogo de tapete banheiro', detail: 'Preto ou bege • 2 unidades', qty: 2 },
+            { id: 'ban-02', category: 'BANHEIRO', name: 'Lixeira banheiro preta', detail: '', qty: 1 },
+            { id: 'ban-03', category: 'BANHEIRO', name: 'Cesto de roupa', detail: '', qty: 1 },
+            { id: 'ban-04', category: 'BANHEIRO', name: 'Aspirador vertical', detail: '', qty: 1 },
+            { id: 'ban-05', category: 'BANHEIRO', name: 'Toalha de banho', detail: 'Bege ou cinza • 3 unidades', qty: 3 },
+            { id: 'ban-06', category: 'BANHEIRO', name: 'Toalha de rosto', detail: 'Bege ou preta • 3 unidades', qty: 3 },
+
+            // ELETROS
+            { id: 'ele-01', category: 'ELETROS', name: 'Sanduicheira', detail: '', qty: 1 },
+            { id: 'ele-02', category: 'ELETROS', name: 'Liquidificador', detail: '', qty: 1 },
+            { id: 'ele-03', category: 'ELETROS', name: 'Mixer', detail: '', qty: 1 }
+        ];
+
+        // Gera IDs individuais por unidade para que o ID do documento no Firestore seja o ID exato do item
+        function getUnitIdsForGift(gift) {
+            if (gift.qty === 1) return [gift.id];
+            const ids = [];
+            for (let i = 1; i <= gift.qty; i++) {
+                ids.push(`${gift.id}-u${i}`);
+            }
+            return ids;
+        }
+
+        function findGiftByUnitId(unitId) {
+            const baseId = unitId.replace(/-u\d+$/, '');
+            return GIFT_CATALOG.find(g => g.id === baseId) || null;
+        }
+
+        function loadLocalReservations() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                reservations = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                reservations = [];
+            }
+            renderAll();
+        }
+
+        function saveLocalReservations() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(reservations));
+            } catch (e) {
+                console.warn('Falha ao salvar cache local:', e);
+            }
+            renderAll();
+        }
+
+        function initFirebase() {
+            // Carrega cache instantâneo primeiro
+            loadLocalReservations();
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+
+                const reservasRef = collection(db, COLLECTION_NAME);
+                onSnapshot(
+                    reservasRef,
+                    (snapshot) => {
+                        reservations = snapshot.docs.map(docSnap => ({
+                            docId: docSnap.id,
+                            ...docSnap.data()
+                        }));
+                        saveLocalReservations();
+                    },
+                    (error) => {
+                        console.warn('Erro na sincronização Firestore, mantendo cache local:', error);
+                    }
+                );
+            } catch (err) {
+                console.error('Erro ao inicializar Firebase:', err);
+            }
+        }
+
+        function renderAll() {
+            renderGiftList();
+            renderRayssaPanel();
+            updateBadges();
+        }
+
+        function updateBadges() {
+            const totalUnits = GIFT_CATALOG.reduce((acc, item) => acc + item.qty, 0);
+            const reservedUnits = reservations.length;
+            const availableUnits = Math.max(0, totalUnits - reservedUnits);
+
+            const badgeEl = document.getElementById('reservedCountBadge');
+            const summaryEl = document.getElementById('availabilitySummary');
+            if (badgeEl) {
+                badgeEl.textContent = isRayssaAuthenticated ? String(reservedUnits) : '🔒';
+            }
+            if (summaryEl) {
+                summaryEl.textContent = `${availableUnits} disponíveis de ${totalUnits} itens`;
+            }
+        }
+
+        function renderGiftList() {
+            const container = document.getElementById('giftsContainer');
+            if (!container) return;
+
+            const categories = ['COZINHA', 'QUARTO', 'BANHEIRO', 'ELETROS'];
+            const categoryIcons = {
+                'COZINHA': '🍳',
+                'QUARTO': '🛏️',
+                'BANHEIRO': '🛁',
+                'ELETROS': '🔌'
+            };
+
+            const filteredCategories = currentCategory === 'TODOS'
+                ? categories
+                : categories.filter(c => c === currentCategory);
+
+            let html = '';
+
+            filteredCategories.forEach(cat => {
+                const items = GIFT_CATALOG.filter(item => item.category === cat);
+                if (items.length === 0) return;
+
+                html += `
+                    <section class="space-y-2.5">
+                        <div class="flex items-center gap-2 pb-1 border-b border-[#7fa299]/25">
+                            <span class="text-base">${categoryIcons[cat]}</span>
+                            <h3 class="font-bold tracking-wider text-xs sm:text-sm text-[#5d8279] uppercase">${cat}</h3>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2.5">
+                `;
+
+                items.forEach(item => {
+                    const unitIds = getUnitIdsForGift(item);
+                    const itemReservations = reservations.filter(r =>
+                        unitIds.includes(r.docId) || unitIds.includes(r.itemId)
+                    );
+                    const reservedQty = itemReservations.length;
+                    const remainingQty = Math.max(0, item.qty - reservedQty);
+                    const isFullyReserved = remainingQty === 0;
+
+                    const myReservation = itemReservations.find(r => r.clientId === currentClientId);
+                    const reservedByNames = itemReservations.map(r => `${r.nome || ''} ${r.sobrenome || ''}`.trim());
+
+                    html += `
+                        <div class="p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
+                            isFullyReserved
+                                ? 'bg-neutral-50/90 border-neutral-200/80 opacity-90'
+                                : 'bg-white border-[#7fa299]/25 hover:border-[#7fa299] shadow-2xs'
+                        }">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <p class="font-bold text-sm text-neutral-800 ${isFullyReserved ? 'line-through text-neutral-500' : ''}">
+                                        ${escapeHtml(item.name)}
+                                    </p>
+                                    ${item.qty > 1 ? `
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                            isFullyReserved
+                                                ? 'bg-neutral-200 text-neutral-600'
+                                                : 'bg-[#7fa299]/15 text-[#5d8279]'
+                                        }">
+                                            ${remainingQty} de ${item.qty} disp.
+                                        </span>
+                                    ` : `
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                            isFullyReserved
+                                                ? 'bg-neutral-200 text-neutral-600'
+                                                : 'bg-emerald-50 text-emerald-700'
+                                        }">
+                                            ${isFullyReserved ? 'Reservado' : 'Disponível'}
+                                        </span>
+                                    `}
+                                </div>
+
+                                ${item.detail ? `
+                                    <p class="text-xs text-neutral-500 mt-0.5">${escapeHtml(item.detail)}</p>
+                                ` : ''}
+
+                                ${reservedByNames.length > 0 ? `
+                                    <div class="mt-1.5 flex flex-wrap gap-1">
+                                        ${isRayssaAuthenticated
+                                            ? reservedByNames.map(fullName => `
+                                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/70 px-2 py-0.5 rounded-md">
+                                                    🎁 Reservado por: ${escapeHtml(fullName)}
+                                                </span>
+                                            `).join('')
+                                            : `
+                                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-neutral-100 text-neutral-600 border border-neutral-200/80 px-2 py-0.5 rounded-md">
+                                                    ${myReservation ? '✅ Você reservou este item' : `🔒 Reservado (${reservedByNames.length})`}
+                                                </span>
+                                            `
+                                        }
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="shrink-0 flex flex-col items-end gap-1.5">
+                                ${isFullyReserved ? `
+                                    <span class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-neutral-200 text-neutral-600 text-xs font-bold">
+                                        ✓ Reservado
+                                    </span>
+                                ` : `
+                                    <button
+                                        type="button"
+                                        onclick="openReserveDialog('${item.id}')"
+                                        class="px-3.5 py-2 rounded-xl bg-[#7fa299] hover:bg-[#688b82] active:scale-95 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+                                    >
+                                        Escolher
+                                    </button>
+                                `}
+                                ${myReservation ? `
+                                    <button
+                                        type="button"
+                                        data-doc-id="${escapeHtml(myReservation.docId || myReservation.itemId)}"
+                                        data-gift-name="${escapeHtml(item.name)}"
+                                        data-guest-name="${escapeHtml((myReservation.nome || '') + ' ' + (myReservation.sobrenome || ''))}"
+                                        onclick="askCancelFromButton(this)"
+                                        class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
+                                    >
+                                        Cancelar minha reserva
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></section>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderRayssaPanel() {
+            const loginBox = document.getElementById('rayssaLoginBox');
+            const authContent = document.getElementById('rayssaAuthenticatedContent');
+            const container = document.getElementById('reservationsListContainer');
+            if (!loginBox || !authContent || !container) return;
+
+            if (!isRayssaAuthenticated) {
+                loginBox.classList.remove('hidden');
+                authContent.classList.add('hidden');
+                return;
+            }
+
+            loginBox.classList.add('hidden');
+            authContent.classList.remove('hidden');
+
+            if (reservations.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-neutral-50 rounded-2xl border border-dashed border-neutral-200">
+                        <p class="text-sm font-bold text-neutral-600">Nenhum presente reservado ainda</p>
+                        <p class="text-xs text-neutral-400 mt-1">Assim que os convidados escolherem na lista, os nomes aparecerão aqui.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...reservations].sort((a, b) => {
+                const tA = a.timestamp?.seconds ? a.timestamp.seconds * 1000 : (a.timestamp || 0);
+                const tB = b.timestamp?.seconds ? b.timestamp.seconds * 1000 : (b.timestamp || 0);
+                return tB - tA;
+            });
+
+            container.innerHTML = sorted.map(res => {
+                const itemId = res.docId || res.itemId;
+                const gift = findGiftByUnitId(itemId);
+                const giftName = gift ? gift.name : itemId;
+                const category = gift ? gift.category : 'PRESENTE';
+                const fullName = `${res.nome || ''} ${res.sobrenome || ''}`.trim();
+
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white border border-neutral-200 flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-[#5d8279] uppercase tracking-wider">${escapeHtml(category)}</p>
+                            <p class="font-bold text-sm text-neutral-800 truncate">${escapeHtml(giftName)}</p>
+                            <p class="text-xs text-neutral-600 mt-0.5">
+                                Convidado(a): <strong class="text-neutral-900">${escapeHtml(fullName)}</strong>
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            data-doc-id="${escapeHtml(itemId)}"
+                            data-gift-name="${escapeHtml(giftName)}"
+                            data-guest-name="${escapeHtml(fullName)}"
+                            onclick="askCancelFromButton(this)"
+                            class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer"
+                        >
+                            Liberar
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // AÇÕES DO USUÁRIO
+        // =====================================================================
+        window.openGiftModal = function(initialTab = 'lista') {
+            document.getElementById('giftModal').classList.remove('hidden');
+            switchModalTab(initialTab);
+        };
+
+        window.closeGiftModal = function() {
+            document.getElementById('giftModal').classList.add('hidden');
+        };
+
+        window.switchModalTab = function(tab) {
+            const btnLista = document.getElementById('tabBtnLista');
+            const btnPainel = document.getElementById('tabBtnPainel');
+            const viewLista = document.getElementById('viewLista');
+            const viewPainel = document.getElementById('viewPainel');
+            const filterBar = document.getElementById('categoryFilterBar');
+
+            if (tab === 'lista') {
+                btnLista.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#7fa299] text-white shadow-xs';
+                btnPainel.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-neutral-600 hover:text-neutral-900';
+                viewLista.classList.remove('hidden');
+                filterBar.classList.remove('hidden');
+                viewPainel.classList.add('hidden');
+            } else {
+                btnPainel.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#7fa299] text-white shadow-xs';
+                btnLista.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-neutral-600 hover:text-neutral-900';
+                viewPainel.classList.remove('hidden');
+                viewLista.classList.add('hidden');
+                filterBar.classList.add('hidden');
+                renderRayssaPanel();
+                if (!isRayssaAuthenticated) {
+                    setTimeout(() => {
+                        const loginInput = document.getElementById('rayssaLoginInput');
+                        if (loginInput) loginInput.focus();
+                    }, 80);
+                }
+            }
+        };
+
+        window.handleRayssaLogin = function(event) {
+            event.preventDefault();
+            const loginVal = (document.getElementById('rayssaLoginInput')?.value || '').trim();
+            const passVal = document.getElementById('rayssaPasswordInput')?.value || '';
+            const errorEl = document.getElementById('rayssaLoginError');
+
+            if (loginVal === RAYSSA_AUTH_USER && passVal === RAYSSA_AUTH_PASS) {
+                isRayssaAuthenticated = true;
+                if (errorEl) errorEl.classList.add('hidden');
+                document.getElementById('rayssaPasswordInput').value = '';
+                renderAll();
+                showToast("Bem-vinda, Rayssa! Painel de reservas liberado.", "🔓");
+            } else if (errorEl) {
+                errorEl.classList.remove('hidden');
+            }
+        };
+
+        window.handleRayssaLogout = function() {
+            isRayssaAuthenticated = false;
+            const loginInput = document.getElementById('rayssaLoginInput');
+            const passInput = document.getElementById('rayssaPasswordInput');
+            const errorEl = document.getElementById('rayssaLoginError');
+            if (loginInput) loginInput.value = '';
+            if (passInput) passInput.value = '';
+            if (errorEl) errorEl.classList.add('hidden');
+            renderAll();
+            showToast("Você saiu do painel restrito.", "🔒");
+        };
+
+        window.setCategoryFilter = function(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-pill px-3 py-1 rounded-full text-xs font-bold bg-[#7fa299] text-white whitespace-nowrap cursor-pointer transition';
+                } else {
+                    btn.className = 'cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-[#7fa299] whitespace-nowrap cursor-pointer transition';
+                }
+            });
+            renderGiftList();
+        };
+
+        window.openReserveDialog = function(giftId) {
+            const gift = GIFT_CATALOG.find(g => g.id === giftId);
+            if (!gift) return;
+
+            const unitIds = getUnitIdsForGift(gift);
+            const takenIds = new Set(reservations.map(r => r.docId || r.itemId));
+            const availableUnitId = unitIds.find(id => !takenIds.has(id));
+
+            if (!availableUnitId) {
+                showToast("Ops! Todas as unidades deste presente já foram reservadas.", "ℹ️");
+                return;
+            }
+
+            selectedUnitForReserve = { gift, unitId: availableUnitId };
+            document.getElementById('selectedGiftName').textContent = gift.name + (gift.detail ? ` (${gift.detail})` : '');
+            document.getElementById('guestFirstName').value = '';
+            document.getElementById('guestLastName').value = '';
+            document.getElementById('formErrorMsg').classList.add('hidden');
+            document.getElementById('reserveDialog').classList.remove('hidden');
+            setTimeout(() => document.getElementById('guestFirstName').focus(), 80);
+        };
+
+        window.closeReserveDialog = function() {
+            document.getElementById('reserveDialog').classList.add('hidden');
+            selectedUnitForReserve = null;
+        };
+
+        window.submitReservation = async function(event) {
+            event.preventDefault();
+            if (!selectedUnitForReserve) return;
+
+            const firstName = document.getElementById('guestFirstName').value.trim();
+            const lastName = document.getElementById('guestLastName').value.trim();
+            const errorEl = document.getElementById('formErrorMsg');
+
+            if (firstName.length < 2 || lastName.length < 2) {
+                errorEl.textContent = "Por favor, preencha seu Nome e Sobrenome completos para reservar.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('confirmReserveBtn');
+            btn.disabled = true;
+            btn.textContent = "Reservando...";
+
+            const { gift, unitId } = selectedUnitForReserve;
+
+            try {
+                const payload = {
+                    itemId: unitId,
+                    nome: firstName,
+                    sobrenome: lastName,
+                    clientId: currentClientId,
+                    timestamp: Date.now()
+                };
+
+                if (db) {
+                    const docRef = doc(db, COLLECTION_NAME, unitId);
+                    await setDoc(docRef, {
+                        ...payload,
+                        timestamp: serverTimestamp()
+                    });
+                }
+
+                // Atualiza cache local imediatamente
+                const exists = reservations.some(r => (r.docId || r.itemId) === unitId);
+                if (!exists) {
+                    reservations.push({ docId: unitId, ...payload });
+                    saveLocalReservations();
+                }
+
+                closeReserveDialog();
+                showToast(`Presente "${gift.name}" reservado com sucesso! Obrigada, ${firstName}!`, "🎁");
+            } catch (err) {
+                console.error("Erro ao reservar no Firestore:", err);
+                errorEl.textContent = "Erro ao salvar na nuvem. Verifique sua conexão e tente novamente.";
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Confirmar Reserva";
+            }
+        };
+
+        window.askCancelFromButton = function(btnEl) {
+            const docId = btnEl.getAttribute('data-doc-id');
+            const giftName = btnEl.getAttribute('data-gift-name');
+            const guestFullName = btnEl.getAttribute('data-guest-name');
+
+            pendingCancelId = docId;
+            document.getElementById('cancelConfirmText').innerHTML =
+                `Deseja cancelar a reserva de <strong>${escapeHtml(giftName)}</strong> feita por <strong>${escapeHtml(guestFullName)}</strong>? O item voltará a ficar disponível na lista.`;
+            document.getElementById('cancelConfirmDialog').classList.remove('hidden');
+        };
+
+        window.closeCancelDialog = function() {
+            pendingCancelId = null;
+            document.getElementById('cancelConfirmDialog').classList.add('hidden');
+        };
+
+        document.getElementById('confirmCancelActionBtn').addEventListener('click', async () => {
+            if (!pendingCancelId) return;
+            const idToDelete = pendingCancelId;
+            closeCancelDialog();
+
+            try {
+                if (db) {
+                    const docRef = doc(db, COLLECTION_NAME, idToDelete);
+                    await deleteDoc(docRef);
+                }
+                reservations = reservations.filter(r => (r.docId || r.itemId) !== idToDelete);
+                saveLocalReservations();
+                showToast("Reserva cancelada! O presente está disponível novamente.", "✅");
+            } catch (err) {
+                console.error("Erro ao liberar reserva:", err);
+                showToast("Erro ao cancelar reserva na nuvem.", "⚠️");
+            }
+        });
+
+        window.copyReservationsSummary = function() {
+            if (!isRayssaAuthenticated) {
+                showToast("Faça login no Painel da Rayssa para copiar as reservas.", "🔒");
+                return;
+            }
+            if (reservations.length === 0) {
+                showToast("Ainda não há reservas para copiar.", "ℹ️");
+                return;
+            }
+
+            const lines = ["🎁 *Reservas - Chá de Casa Nova Rayssa*\n"];
+            reservations.forEach((r, idx) => {
+                const itemId = r.docId || r.itemId;
+                const gift = findGiftByUnitId(itemId);
+                const giftName = gift ? gift.name : itemId;
+                const category = gift ? gift.category : 'PRESENTE';
+                lines.push(`${idx + 1}. ${giftName} (${category}) — *${r.nome} ${r.sobrenome}*`);
+            });
+
+            const textArea = document.createElement("textarea");
+            textArea.value = lines.join("\n");
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+
+            showToast("Resumo das reservas copiado para o WhatsApp!", "📋");
+        };
+
+        function showToast(message, icon = "✨") {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3800);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        initFirebase();
+    </script>
+</body>
+</html>
